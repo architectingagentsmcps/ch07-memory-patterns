@@ -1,0 +1,103 @@
+{
+  "number": 7,
+  "slug": "memory-patterns",
+  "title": "Memory with Permission",
+  "goal": "Approve a weak-topic memory, inspect its owner and expiry, and observe reset changing the next session.",
+  "port": 8286,
+  "knowledge": {
+    "about": "Chapter 7: Memory with Permission. Approve a weak-topic memory, inspect its owner and expiry, and observe reset changing the next session. Original partial v1.1 corpus; independent review pending; no real-device writes or certification guarantee.",
+    "concept": "Approve a weak-topic memory, inspect its owner and expiry, and observe reset changing the next session. Change one input, retain the adverse result, then explain the boundary.",
+    "architecture": "React -> typed memory API -> server-validated local capability -> owner-filtered PostgreSQL memory. Only explicit approval creates durable memory. Active, unexpired memories influence a new recommendation request. Reset changes subsequent requests.",
+    "patterns": "Opaque random local capability, SHA-256 token digest, owner-filtered rows, optimistic revision checks and expiry. This is a loopback learning lab, not production login.",
+    "formulas": "Active = approved AND expires_at > now. Each accepted edit increments revision once.",
+    "models": "Default: deterministic control and extractive evidence, no model or embedding calls. Azure is opt-in only for the common comparison proposer; it does not authorize memory writes or validate facts. Live Azure is not qualified by these tests.",
+    "code": "chapter_features.py registers the distinct contracts and behavior. Chapter 8 additionally uses retrieval.py for indexing and the LangChain pipeline. core.py and the separate agent/MCP modules preserve the common comparison baseline.",
+    "tools": "Python, FastAPI, Pydantic, SQLAlchemy, PostgreSQL, native MCP, React, TypeScript, Vite, Docker Compose and pytest. LangChain Core is actually used by Chapter 8's Runnable pipeline. No vector database, embedding model or Temporal execution is falsely claimed by these chapters."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "question": "When may a weak topic become durable memory?",
+      "options": [
+        "After explicit learner approval",
+        "After any model guess",
+        "After hovering a card",
+        "Before consent"
+      ],
+      "correct": 0,
+      "explanation": "After explicit learner approval."
+    },
+    {
+      "id": "q2",
+      "question": "What determines the memory owner?",
+      "options": [
+        "A client learner-ID field",
+        "The server-validated bearer capability",
+        "The note text",
+        "A URL guess"
+      ],
+      "correct": 1,
+      "explanation": "The server-validated bearer capability."
+    },
+    {
+      "id": "q3",
+      "question": "What should an expired memory influence?",
+      "options": [
+        "Every future session",
+        "Other learners",
+        "No new recommendations",
+        "The model provider"
+      ],
+      "correct": 2,
+      "explanation": "No new recommendations."
+    },
+    {
+      "id": "q4",
+      "question": "What happens when you reset memory?",
+      "options": [
+        "Only the card disappears",
+        "The corpus is deleted",
+        "Everyone is reset",
+        "Subsequent recommendations stop using it"
+      ],
+      "correct": 3,
+      "explanation": "Subsequent recommendations stop using it."
+    },
+    {
+      "id": "q5",
+      "question": "Does remembering a weakness prove a diagnosis?",
+      "options": [
+        "Yes",
+        "No, it records an approved preference",
+        "Only with a vector",
+        "Only after a quiz"
+      ],
+      "correct": 1,
+      "explanation": "No, it records an approved preference."
+    },
+    {
+      "id": "q6",
+      "question": "Why use an expected revision when editing?",
+      "options": [
+        "To authenticate Cisco",
+        "To invent confidence",
+        "To reject stale overwrites",
+        "To hide errors"
+      ],
+      "correct": 2,
+      "explanation": "To reject stale overwrites."
+    },
+    {
+      "id": "q7",
+      "question": "Is the local capability demo production identity?",
+      "options": [
+        "No, production IAM is still a later gate",
+        "Yes",
+        "Only after refresh",
+        "Only with PostgreSQL"
+      ],
+      "correct": 0,
+      "explanation": "No, production IAM is still a later gate."
+    }
+  ]
+}

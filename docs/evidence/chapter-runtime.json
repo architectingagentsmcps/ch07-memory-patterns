@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "chapter": 7,
+  "checks": [
+    "explicit approval required",
+    "bearer-derived owner scope and cross-owner 404",
+    "active memory affects next request",
+    "real expiry excludes future recommendations",
+    "PostgreSQL concurrent edits: one accepted, one conflict",
+    "reset affects only its owner and changes subsequent recommendations"
+  ],
+  "artifacts": {},
+  "qualification": "Deterministic author-machine acceptance, not production or independent review"
+}
