@@ -5,13 +5,15 @@ from pydantic import ValidationError
 from sqlalchemy import create_engine
 
 from pilot.memory_context import MemoryBank, MemoryError, Owner
+from pilot.memory_embeddings import FixtureEmbeddings
 
 
 @pytest.fixture
 def bank():
     engine = create_engine("sqlite:///:memory:")
     clock = [100.0]
-    value = MemoryBank(engine, Owner("tenant-a", "learner"), lambda: clock[0])
+    value = MemoryBank(engine, Owner("tenant-a", "learner"), lambda: clock[0],
+                       embedding_provider=FixtureEmbeddings())
     yield value, clock
     engine.dispose()
 
@@ -42,7 +44,7 @@ def test_scope_cannot_read_approve_or_delete(bank, owner):
     store, _ = bank
     row = propose(store)
     store.approve(row["id"], 1)
-    other = MemoryBank(store.engine, owner)
+    other = MemoryBank(store.engine, owner, embedding_provider=FixtureEmbeddings())
     assert memories(other)["memories"] == []
     for action in (other.approve, other.forget):
         with pytest.raises(MemoryError, match="NOT_FOUND"):

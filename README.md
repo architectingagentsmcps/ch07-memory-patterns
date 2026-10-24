@@ -3,8 +3,10 @@
 Approve a weak-topic memory, inspect its owner and expiry, and observe reset changing the next session.
 
 **Additional runnable path:** [episodic/semantic memory into bounded context](docs/advanced-memory.md)
-adds owner approval, deterministic retrieval, source-bound recaps, expiry and
-deletion without changing the original API.
+adds owner approval, Azure embedding/cosine retrieval, a model-bound vector
+cache, source-bound recaps, expiry and deletion without changing the original
+API. Hosted embedding calls require explicit consent; an explicitly selected
+fixture supports offline plumbing tests, not semantic-quality claims.
 
 Independent Python/React/PostgreSQL Docker Compose project. It contains its own
 complete source, locks and original starter corpus; no neighboring repository is
