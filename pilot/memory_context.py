@@ -302,12 +302,15 @@ def memory_lab(embedding_provider):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--embedding-provider", choices=["azure", "fixture"], default="azure")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--embedding-provider", choices=["azure", "fixture"], default="azure")
+    mode.add_argument("--no-mock", action="store_true",
+                      help="Select actual Azure embeddings and explicitly authorize hosted calls and charges.")
     parser.add_argument("--allow-embedding-provider", action="store_true")
     parser.add_argument("--max-embedding-requests", type=int, default=20)
     args = parser.parse_args()
     try:
-        provider = (AzureEmbeddings(allow_provider=args.allow_embedding_provider,
+        provider = (AzureEmbeddings(allow_provider=args.allow_embedding_provider or args.no_mock,
                                     max_requests=args.max_embedding_requests)
                     if args.embedding_provider == "azure" else FixtureEmbeddings())
         print(json.dumps(memory_lab(provider)))

@@ -286,3 +286,59 @@ def test_cli_requires_consent_and_fixture_is_explicit(monkeypatch, capsys):
     monkeypatch.setattr("sys.argv", ["memory_context", "--embedding-provider", "fixture"])
     main()
     assert json.loads(capsys.readouterr().out)["after"]["embedding"]["fixture_only"] is True
+
+
+def test_no_mock_flag_uses_actual_azure_adapter(configured, monkeypatch, capsys):
+    from pilot.memory_context import main
+    requests = []
+    def handler(request):
+        requests.append(request)
+        return httpx.Response(200, json=envelope(len(json.loads(request.content)["input"])))
+    transport(monkeypatch, handler)
+    monkeypatch.setattr("pilot.memory_context.FixtureEmbeddings",
+                        lambda: pytest.fail("Live mode selected the fixture"))
+    monkeypatch.setattr("sys.argv", ["memory_context", "--no-mock"])
+    main()
+    report = json.loads(capsys.readouterr().out)
+    assert report["embedding_provider"]["provider"] == "azure-openai"
+    assert report["after"]["embedding"]["fixture_only"] is False
+    assert len(requests) == 3
+    assert all(request.url.path == "/openai/deployments/synthetic-embedding/embeddings"
+               for request in requests)
+
+
+@pytest.mark.parametrize("arguments", [
+    ["--no-mock", "--embedding-provider", "fixture"],
+    ["--embedding-provider", "fixture", "--no-mock"],
+])
+def test_no_mock_cannot_be_combined_with_fixture(monkeypatch, capsys, arguments):
+    from pilot.memory_context import main
+    monkeypatch.setattr("sys.argv", ["memory_context", *arguments])
+    with pytest.raises(SystemExit) as error:
+        main()
+    assert error.value.code == 2
+    assert "not allowed with argument" in capsys.readouterr().err
+
+
+def test_no_mock_provider_failure_never_falls_back(configured, monkeypatch, capsys):
+    from pilot.memory_context import main
+    transport(monkeypatch, lambda _: httpx.Response(503))
+    monkeypatch.setattr("pilot.memory_context.FixtureEmbeddings",
+                        lambda: pytest.fail("Provider failure fell back to fixture"))
+    monkeypatch.setattr("sys.argv", ["memory_context", "--no-mock"])
+    with pytest.raises(SystemExit) as error:
+        main()
+    assert error.value.code == 2
+    assert json.loads(capsys.readouterr().out)["reason_code"] == "EMBEDDING_PROVIDER_UNAVAILABLE"
+
+
+def test_no_mock_missing_config_does_not_return_mock_results(configured, monkeypatch, capsys):
+    from pilot.memory_context import main
+    monkeypatch.delenv("AZURE_OPENAI_ENDPOINT")
+    monkeypatch.setattr("pilot.memory_embeddings.httpx.Client",
+                        lambda **_: pytest.fail("HTTP client constructed before configuration validation"))
+    monkeypatch.setattr("sys.argv", ["memory_context", "--no-mock"])
+    with pytest.raises(SystemExit) as error:
+        main()
+    assert error.value.code == 2
+    assert json.loads(capsys.readouterr().out)["reason_code"] == "EMBEDDING_CONFIGURATION_REQUIRED"

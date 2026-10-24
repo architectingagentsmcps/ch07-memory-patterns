@@ -67,8 +67,15 @@ secret-handling workflow. Then run:
 
 ```bash
 .venv/bin/python -m pilot.memory_context \
-  --embedding-provider azure --allow-embedding-provider --max-embedding-requests 20
+  --no-mock --max-embedding-requests 20
 ```
+
+`--no-mock` selects the real Azure adapter and is explicit authorization for
+hosted calls and charges. It is equivalent to the longer
+`--embedding-provider azure --allow-embedding-provider` form. It cannot be
+combined with `--embedding-provider fixture`; conflicting modes are rejected.
+Missing configuration and provider failures exit `2`, never return a synthetic
+answer. The normal runtime does not install the HTTP mocks used by unit tests.
 
 The adapter sends real Azure `/embeddings` requests with the requested dimensions
 and float encoding. It validates batch indices, dimensions, finite nonzero

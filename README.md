@@ -7,6 +7,9 @@ adds owner approval, Azure embedding/cosine retrieval, a model-bound vector
 cache, source-bound recaps, expiry and deletion without changing the original
 API. Hosted embedding calls require explicit consent; an explicitly selected
 fixture supports offline plumbing tests, not semantic-quality claims.
+After configuring Azure, run `python -m pilot.memory_context --no-mock` to
+authorize and make actual embedding calls. Missing configuration or Azure
+errors fail explicitly; they never produce fixture responses.
 
 Independent Python/React/PostgreSQL Docker Compose project. It contains its own
 complete source, locks and original starter corpus; no neighboring repository is
