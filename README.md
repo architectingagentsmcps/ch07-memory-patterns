@@ -2,6 +2,10 @@
 
 Approve a weak-topic memory, inspect its owner and expiry, and observe reset changing the next session.
 
+**Additional runnable path:** [episodic/semantic memory into bounded context](docs/advanced-memory.md)
+adds owner approval, deterministic retrieval, source-bound recaps, expiry and
+deletion without changing the original API.
+
 Independent Python/React/PostgreSQL Docker Compose project. It contains its own
 complete source, locks and original starter corpus; no neighboring repository is
 needed at runtime. The distinct **Chapter lab** is added to the common bounded
